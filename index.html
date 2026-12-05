@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Video Call</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #1c1f24; color: #eee; }
+  h1 { font-size: 1.3rem; margin: 0 0 16px; }
+  .panel { background: #2a2e35; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; max-width: 760px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  input { padding: 8px; font-size: 1rem; border-radius: 6px; border: 1px solid #555; background: #1c1f24; color: #eee; }
+  button { padding: 8px 14px; font-size: 1rem; border: 0; border-radius: 6px; background: #3b82f6; color: #fff; cursor: pointer; }
+  button:disabled { background: #555; cursor: default; }
+  button.hangup { background: #dc2626; }
+  #myId { font-weight: bold; font-size: 1.2rem; color: #7dd3fc; user-select: all; }
+  #status { margin-top: 10px; color: #aaa; }
+  .videos { display: flex; gap: 12px; flex-wrap: wrap; }
+  video { width: 360px; max-width: 100%; background: #000; border-radius: 8px; }
+  video.local { width: 240px; }
+</style>
+</head>
+<body>
+
+<h1>Simple Video Call</h1>
+
+<div class="panel">
+  <div>Your ID: <span id="myId">connecting...</span></div>
+  <div class="row">
+    <input id="remoteId" placeholder="Friend's ID">
+    <button id="callBtn" disabled>Call</button>
+    <button id="hangupBtn" class="hangup" disabled>Hang up</button>
+  </div>
+  <div id="status">Starting...</div>
+</div>
+
+<div class="videos">
+  <video id="localVideo" class="local" autoplay muted playsinline></video>
+  <video id="remoteVideo" autoplay playsinline></video>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let localStream, currentCall;
+
+  function setStatus(t) { $('status').textContent = t; }
+
+  function showCall(call) {
+    currentCall = call;
+    call.on('stream', remoteStream => {
+      $('remoteVideo').srcObject = remoteStream;
+      setStatus('Connected.');
+      $('hangupBtn').disabled = false;
+    });
+    call.on('close', endCall);
+    call.on('error', e => { setStatus('Call error: ' + e); endCall(); });
+  }
+
+  function endCall() {
+    if (currentCall) currentCall.close();
+    currentCall = null;
+    $('remoteVideo').srcObject = null;
+    $('hangupBtn').disabled = true;
+    setStatus('Call ended. Ready for a new call.');
+  }
+
+  async function start() {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: { echoCancellation: true, noiseSuppression: true }
+      });
+    } catch (e) {
+      setStatus('Could not access camera/microphone: ' + e.message);
+      return;
+    }
+    $('localVideo').srcObject = localStream;
+
+    const peer = new Peer();   // uses the free PeerJS cloud server for signaling
+
+    peer.on('open', id => {
+      $('myId').textContent = id;
+      $('callBtn').disabled = false;
+      setStatus('Ready. Share your ID, or enter theirs and press Call.');
+    });
+
+    // Someone is calling us: answer automatically with our camera/mic
+    peer.on('call', call => {
+      call.answer(localStream);
+      showCall(call);
+    });
+
+    peer.on('error', e => setStatus('Error: ' + e.type));
+
+    $('callBtn').onclick = () => {
+      const id = $('remoteId').value.trim();
+      if (!id) return setStatus('Enter your friend\'s ID first.');
+      setStatus('Calling...');
+      showCall(peer.call(id, localStream));
+    };
+
+    $('hangupBtn').onclick = endCall;
+  }
+
+  start();
+</script>
+</body>
+</html>
