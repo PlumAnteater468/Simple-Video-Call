@@ -1,109 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simple Video Call</title>
-<style>
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #1c1f24; color: #eee; }
-  h1 { font-size: 1.3rem; margin: 0 0 16px; }
-  .panel { background: #2a2e35; padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; max-width: 760px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  input { padding: 8px; font-size: 1rem; border-radius: 6px; border: 1px solid #555; background: #1c1f24; color: #eee; }
-  button { padding: 8px 14px; font-size: 1rem; border: 0; border-radius: 6px; background: #3b82f6; color: #fff; cursor: pointer; }
-  button:disabled { background: #555; cursor: default; }
-  button.hangup { background: #dc2626; }
-  #myId { font-weight: bold; font-size: 1.2rem; color: #7dd3fc; user-select: all; }
-  #status { margin-top: 10px; color: #aaa; }
-  .videos { display: flex; gap: 12px; flex-wrap: wrap; }
-  video { width: 360px; max-width: 100%; background: #000; border-radius: 8px; }
-  video.local { width: 240px; }
-</style>
-</head>
-<body>
-
-<h1>Simple Video Call</h1>
-
-<div class="panel">
-  <div>Your ID: <span id="myId">connecting...</span></div>
-  <div class="row">
-    <input id="remoteId" placeholder="Friend's ID">
-    <button id="callBtn" disabled>Call</button>
-    <button id="hangupBtn" class="hangup" disabled>Hang up</button>
-  </div>
-  <div id="status">Starting...</div>
-</div>
-
-<div class="videos">
-  <video id="localVideo" class="local" autoplay muted playsinline></video>
-  <video id="remoteVideo" autoplay playsinline></video>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script>
-  const $ = id => document.getElementById(id);
-  let localStream, currentCall;
-
-  function setStatus(t) { $('status').textContent = t; }
-
-  function showCall(call) {
-    currentCall = call;
-    call.on('stream', remoteStream => {
-      $('remoteVideo').srcObject = remoteStream;
-      setStatus('Connected.');
-      $('hangupBtn').disabled = false;
-    });
-    call.on('close', endCall);
-    call.on('error', e => { setStatus('Call error: ' + e); endCall(); });
-  }
-
-  function endCall() {
-    if (currentCall) currentCall.close();
-    currentCall = null;
-    $('remoteVideo').srcObject = null;
-    $('hangupBtn').disabled = true;
-    setStatus('Call ended. Ready for a new call.');
-  }
-
-  async function start() {
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: { echoCancellation: true, noiseSuppression: true }
-      });
-    } catch (e) {
-      setStatus('Could not access camera/microphone: ' + e.message);
-      return;
-    }
-    $('localVideo').srcObject = localStream;
-
-    const peer = new Peer();   // uses the free PeerJS cloud server for signaling
-
-    peer.on('open', id => {
-      $('myId').textContent = id;
-      $('callBtn').disabled = false;
-      setStatus('Ready. Share your ID, or enter theirs and press Call.');
-    });
-
-    // Someone is calling us: answer automatically with our camera/mic
-    peer.on('call', call => {
-      call.answer(localStream);
-      showCall(call);
-    });
-
-    peer.on('error', e => setStatus('Error: ' + e.type));
-
-    $('callBtn').onclick = () => {
-      const id = $('remoteId').value.trim();
-      if (!id) return setStatus('Enter your friend\'s ID first.');
-      setStatus('Calling...');
-      showCall(peer.call(id, localStream));
-    };
-
-    $('hangupBtn').onclick = endCall;
-  }
-
-  start();
-</script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Simple Video Call</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#1c1f24;color:#eee}h1{font-size:1.3rem}.panel{background:#2a2e35;padding:16px;border-radius:8px;margin-bottom:16px;max-width:760px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}input,select,button{padding:8px;font-size:1rem;border-radius:6px;max-width:100%}input,select{background:#1c1f24;color:#eee;border:1px solid #555}button{background:#3b82f6;color:white;border:0;cursor:pointer}button:disabled{background:#555}#myId{color:#7dd3fc;user-select:all}video{width:360px;max-width:100%;background:black;border-radius:8px}video.local{width:240px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffb4a9}meter{width:220px}label{display:block;margin-top:12px}figure{margin:0;position:relative}.badge{position:absolute;left:8px;bottom:8px;background:#000c;color:#fff;padding:2px 10px;border-radius:999px;font-size:.8rem}.tag{font-size:.8rem;font-weight:400;background:#b45309;color:#fff;padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:8px}figcaption{font-size:.85rem;color:#9aa4b2;margin:4px 0}.cams{display:flex;gap:12px;flex-wrap:wrap}.panel h2{margin-top:0}.secondary{background:#4b5563}.warn{background:#b45309}dialog{background:#2a2e35;color:#eee;border:0;border-radius:8px;padding:16px;width:min(760px,94vw);max-height:90vh;overflow:auto}dialog::backdrop{background:#000b}</style></head><body>
+<h1>Simple Video Call</h1><div class="panel">Your ID: <span id="myId">Not connected</span><div class="row"><input id="remoteId" placeholder="Friend's ID"><button id="callBtn" disabled>Call</button><button id="hangupBtn" disabled>Hang up</button><button id="diagBtn" class="secondary">Device diagnostics</button></div><div class="row"><button id="muteBtn" disabled>Mute</button><button id="cam1Btn" disabled>Camera 1 off</button><button id="cam2Btn" disabled hidden>Camera 2 off</button></div><p id="status" role="status">Open Device diagnostics, then enable your camera and microphone to begin.</p></div>
+<dialog id="diag"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Device diagnostics</h2><button id="diagClose" class="secondary">Close</button></div><p id="diagStatus" role="status"></p><p id="diagnostics"></p><div class="row"><button id="enable">Enable / apply camera and microphone</button><button id="refresh">Refresh devices</button></div><label for="camera">Camera 1 (main view, sent with the microphone)</label><select id="camera"></select><label for="camera2">Camera 2 (optional second view)</label><select id="camera2"></select><label for="mic">Microphone</label><select id="mic"></select><div class="row"><button id="micTest">Test microphone (8 seconds)</button><meter id="level" min="0" max="100" value="0"></meter><span id="micStatus" role="status"></span></div><label for="speaker">Speaker</label><select id="speaker"></select><div class="row"><button id="chooseOutput">Authorize speaker</button><button id="speakerTest">Play test tone</button></div><p id="speakerStatus" role="status"></p><h3>Browser errors</h3><button id="clear">Clear errors</button><pre id="errors" aria-live="polite"></pre></dialog>
+<div class="panel"><h2>You<span id="lMute" class="tag" hidden>🔇 Muted</span></h2><div class="cams"><figure><figcaption>Your camera 1</figcaption><video id="localVideo" class="local" autoplay muted playsinline></video><span id="lbl1" class="badge" hidden>Camera off</span></figure><figure hidden><figcaption>Your camera 2</figcaption><video id="localVideo2" class="local" autoplay muted playsinline></video><span id="lbl2" class="badge" hidden>Camera off</span></figure></div></div>
+<div class="panel"><h2>Friend<span id="rMute" class="tag" hidden>🔇 Muted</span></h2><div class="cams"><figure><figcaption>Friend's camera 1</figcaption><video id="remoteVideo" autoplay playsinline></video><span id="rlbl1" class="badge" hidden>Camera off</span></figure><figure hidden><figcaption>Friend's camera 2</figcaption><video id="remoteVideo2" autoplay playsinline></video><span id="rlbl2" class="badge" hidden>Camera off</span></figure></div></div><audio id="tone"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script><script>
+const $=id=>document.getElementById(id), md=navigator.mediaDevices;
+let localStream, localStream2, calls={}, pending2=null, peer, peerReady=false, testing=false;
+const inCall=()=>Object.keys(calls).length>0, localReady=()=>!!(localStream?.getAudioTracks().length&&localStream?.getVideoTracks().length), has2=()=>!!localStream2?.getVideoTracks().length, showEl=(id,on)=>{$(id).parentElement.hidden=!on;};
+const sinkSupported=typeof HTMLMediaElement.prototype.setSinkId==='function';
+const chooserSupported=typeof md?.selectAudioOutput==='function';
+$('diagnostics').textContent=`Secure context: ${window.isSecureContext?'Yes':'No'} | Media devices API: ${md?'Available':'Unavailable'} | Speaker selection (setSinkId): ${sinkSupported?'Supported':'Not supported'} | Speaker permission picker: ${chooserSupported?'Supported':'Not supported'}`;
+function error(where,e){$('errors').textContent+=`${new Date().toLocaleTimeString()} ${where}: ${e.name||e.type||'Error'}: ${e.message||String(e)}${e.constraint?' (constraint: '+e.constraint+')':''}\n`;badge();}
+function status(t){$('status').textContent=t;$('diagStatus').textContent=t;}
+function badge(){const n=($('errors').textContent.match(/\n/g)||[]).length;$('diagBtn').textContent=n?`Device diagnostics (${n} error${n>1?'s':''})`:'Device diagnostics';$('diagBtn').classList.toggle('warn',n>0);}
+let on={mic:true,cam1:true,cam2:true},dc=null,remoteSt={},remotePeer=null;
+function sendState(){if(dc&&dc.open)dc.send({t:'state',mic:on.mic,cam1:on.cam1,cam2:has2()?on.cam2:true});}
+function applyTracks(){localStream?.getAudioTracks().forEach(t=>t.enabled=on.mic);localStream?.getVideoTracks().forEach(t=>t.enabled=on.cam1);localStream2?.getVideoTracks().forEach(t=>t.enabled=on.cam2);
+$('muteBtn').textContent=on.mic?'Mute':'Unmute';$('cam1Btn').textContent=on.cam1?'Camera 1 off':'Camera 1 on';$('cam2Btn').textContent=on.cam2?'Camera 2 off':'Camera 2 on';
+$('muteBtn').classList.toggle('warn',!on.mic);$('cam1Btn').classList.toggle('warn',!on.cam1);$('cam2Btn').classList.toggle('warn',!on.cam2);
+$('lMute').hidden=on.mic||!localStream?.getAudioTracks().length;$('lbl1').hidden=on.cam1||!localStream?.getVideoTracks().length;$('lbl2').hidden=on.cam2||!has2();sendState();}
+function showRemote(){const m=calls[1]&&calls[1].peer===remotePeer,s=m?remoteSt:{};$('rMute').hidden=s.mic!==false;$('rlbl1').hidden=s.cam1!==false;$('rlbl2').hidden=s.cam2!==false;}
+function wireDc(c){dc=c;remotePeer=c.peer;c.on('open',sendState);c.on('data',d=>{if(d&&d.t==='state'&&c===dc){remoteSt=d;showRemote();}});c.on('close',()=>{if(dc===c)dc=null;});c.on('error',e=>error('Status link',e));}
+$('muteBtn').onclick=()=>{on.mic=!on.mic;applyTracks();};$('cam1Btn').onclick=()=>{on.cam1=!on.cam1;applyTracks();};$('cam2Btn').onclick=()=>{on.cam2=!on.cam2;applyTracks();};
+function controls(){ $('callBtn').disabled=!(peerReady&&localReady())||inCall(); $('enable').disabled=inCall(); $('muteBtn').disabled=!localStream?.getAudioTracks().length; $('cam1Btn').disabled=!localStream?.getVideoTracks().length; $('cam2Btn').hidden=!has2(); $('cam2Btn').disabled=!has2(); }
+async function refresh(){try{if(!md?.enumerateDevices)throw new Error('enumerateDevices unavailable; check secure context.');const devices=await md.enumerateDevices();for(const [id,kind,label] of [['camera','videoinput','Camera'],['camera2','videoinput','Camera'],['mic','audioinput','Microphone'],['speaker','audiooutput','Speaker']]){const el=$(id),old=el.value;el.replaceChildren(new Option(id==='camera2'?'None (single camera)':'System default',''));let i=0;for(const d of devices.filter(d=>d.kind===kind)){i++;el.add(new Option(d.label||`${label} ${i} (label hidden until permission)`,d.deviceId));}if([...el.options].some(o=>o.value===old))el.value=old;el.title=`${i} browser-visible devices`;}}catch(e){error('Device enumeration',e);}}
+function constraint(id,extra={}){return {...extra,...($(id).value?{deviceId:{exact:$(id).value}}:{})};}
+async function enable(){if(inCall())return; $('enable').disabled=true;try{if(!md?.getUserMedia)throw new Error('getUserMedia unavailable; use HTTPS or localhost.');if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=new MediaStream();for(const [kind,id,extra] of [['video','camera',{}],['audio','mic',{echoCancellation:true,noiseSuppression:true}]]){try{const s=await md.getUserMedia({[kind]:constraint(id,extra)});s.getTracks().forEach(t=>localStream.addTrack(t));}catch(e){error(id,e);}}localStream2?.getTracks().forEach(t=>t.stop());localStream2=null;if($('camera2').value){try{const s=await md.getUserMedia({video:constraint('camera2')}),a=localStream.getVideoTracks()[0]?.getSettings().deviceId,b=s.getVideoTracks()[0]?.getSettings().deviceId;if(a&&a===b){s.getTracks().forEach(t=>t.stop());throw new Error('Camera 2 is the same device as Camera 1. Choose a different camera.');}localStream2=s;}catch(e){error('camera2',e);}}$('localVideo2').srcObject=localStream2;showEl('localVideo2',!!localStream2);applyTracks();
+$('localVideo').srcObject=localStream;await refresh();if(localReady()){status('Devices ready'+(has2()?' (2 cameras)':'')+'. Connecting to signaling server…');startPeer();if(peerReady)status('Ready to call.');}else status('One or more devices unavailable. See browser errors.');}catch(e){error('Enable devices',e);}finally{controls();}}
+async function applySpeaker(){if(!sinkSupported){if($('speaker').value)throw new Error('This browser cannot route audio to a selected output.');return;}await $('tone').setSinkId($('speaker').value);await $('remoteVideo').setSinkId($('speaker').value);await $('remoteVideo2').setSinkId($('speaker').value);}
+$('speaker').onchange=async()=>{try{await applySpeaker();$('speakerStatus').textContent='Output applied to test tone and remote call.';}catch(e){error('Speaker selection',e);$('speakerStatus').textContent='Output selection failed.';}};
+$('chooseOutput').disabled=!chooserSupported;$('chooseOutput').onclick=async()=>{try{const d=await md.selectAudioOutput();await refresh();if(![...$('speaker').options].some(o=>o.value===d.deviceId))$('speaker').add(new Option(d.label||'Authorized output',d.deviceId));$('speaker').value=d.deviceId;await applySpeaker();$('speakerStatus').textContent='Authorized output applied.';}catch(e){error('Speaker authorization',e);}};
+$('speakerTest').onclick=async()=>{const b=$('speakerTest');b.disabled=true;let url;try{await applySpeaker();const rate=44100,n=rate*2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++){const fade=Math.min(1,i/1000,(n-i)/1000);v.setInt16(44+i*2,Math.sin(2*Math.PI*440*i/rate)*6000*fade,true);}url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));const a=$('tone');a.src=url;await a.play();$('speakerStatus').textContent='Playing two-second tone. Can you hear it?';await new Promise(r=>setTimeout(r,2200));$('speakerStatus').textContent='Tone finished. Audible sound must be confirmed by you.';}catch(e){error('Speaker test',e);$('speakerStatus').textContent='Tone failed.';}finally{$('tone').pause();$('tone').removeAttribute('src');if(url)URL.revokeObjectURL(url);b.disabled=false;}};
+$('micTest').onclick=async()=>{if(testing)return;testing=true;$('micTest').disabled=true;let ctx,s,owned=false;try{ctx=new AudioContext();await ctx.resume();const active=localStream?.getAudioTracks()[0];if(active?.readyState==='live'&&(!$('mic').value||active.getSettings().deviceId===$('mic').value)){s=new MediaStream([active]);}else{s=await md.getUserMedia({audio:constraint('mic'),video:false});owned=true;}const an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(s).connect(an);const data=new Float32Array(an.fftSize);let peak=0;const start=performance.now();await new Promise(resolve=>{function tick(){an.getFloatTimeDomainData(data);const rms=Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length);peak=Math.max(peak,rms);const db=20*Math.log10(Math.max(rms,0.00001));$('level').value=Math.max(0,Math.min(100,(db+60)/60*100));const left=Math.max(0,8-(performance.now()-start)/1000);$('micStatus').textContent=`${left.toFixed(1)}s | ${db.toFixed(1)} dBFS`;if(left>0)setTimeout(tick,50);else resolve();}tick();});$('micStatus').textContent=`Peak RMS: ${ (20*Math.log10(Math.max(peak,0.00001))).toFixed(1)} dBFS. ${peak>=0.01?'Sound detected.':'Little or no signal detected; check mute, gain and device.'}`;await refresh();}catch(e){error('Microphone test',e);$('micStatus').textContent='Test failed.';}finally{if(owned)s?.getTracks().forEach(t=>t.stop());if(ctx)await ctx.close();$('level').value=0;testing=false;$('micTest').disabled=false;}};
+function endCall(message='Call ended. Ready for a new call.'){const cs=Object.values(calls);calls={};pending2=null;cs.forEach(c=>c.close());$('remoteVideo').srcObject=null;$('remoteVideo2').srcObject=null;showEl('remoteVideo2',false);if(dc){dc.close();dc=null;}remoteSt={};remotePeer=null;showRemote();$('hangupBtn').disabled=true;status(message);controls();}
+function dropExtra(slot){delete calls[slot];if(!calls[2]&&!calls[3]){$('remoteVideo2').srcObject=null;showEl('remoteVideo2',false);}}
+/* Slot 1 = main call (camera 1 + microphone). Slot 2 = second camera sent by the caller. Slot 3 = second camera sent back by the person who answered (only used when the caller has no second camera). */
+function showCall(call,slot){calls[slot]=call;$('hangupBtn').disabled=false;controls();const v=slot===1?'remoteVideo':'remoteVideo2';call.on('stream',s=>{if(calls[slot]!==call)return;$(v).srcObject=s;showEl(v,true);applySpeaker().catch(e=>error('Call output',e));if(slot===1)status('Connected.');});call.on('close',()=>{if(calls[slot]!==call)return;slot===1?endCall():dropExtra(slot);});call.on('error',e=>{error('Call (camera '+slot+')',e);if(calls[slot]!==call)return;slot===1?endCall('Call failed. See browser errors.'):dropExtra(slot);});}
+function acceptExtra(call,slot){if(!calls[1]||calls[1].peer!==call.peer||calls[2]||calls[3]){call.close();return;}showCall(call,slot);if(slot===2&&has2())call.answer(localStream2);else call.answer();}
+function startPeer(){if(peer&&!peer.destroyed){if(peer.disconnected)peer.reconnect();return;}try{peer=new Peer();peer.on('open',id=>{peerReady=true;$('myId').textContent=id;status('Ready. Share your ID or enter theirs and press Call.');controls();});peer.on('connection',c=>{if(dc&&dc.open){c.close();return;}wireDc(c);});
+peer.on('call',call=>{const slot=call.metadata?.slot||1;if(slot===1){if(inCall()||!localReady()){call.close();return;}showCall(call,1);call.answer(localStream);if(pending2){const p=pending2;pending2=null;acceptExtra(p,p.metadata?.slot||2);}else if(call.metadata?.cam2===false&&has2())setTimeout(()=>{if(calls[1]===call&&has2())showCall(peer.call(call.peer,localStream2,{metadata:{slot:3}}),3);},500);}else{if(!calls[1]){pending2=call;return;}acceptExtra(call,slot);}});peer.on('error',e=>{error('PeerJS',e);status('Signaling error. See browser errors.');});peer.on('disconnected',()=>{peerReady=false;controls();status('Signaling disconnected. Apply devices to reconnect.');});peer.on('close',()=>{peerReady=false;controls();});}catch(e){error('PeerJS initialization',e);}}
+$('callBtn').onclick=()=>{const id=$('remoteId').value.trim();if(!id)return status('Enter your friend’s ID first.');try{status('Calling…');const two=has2();showCall(peer.call(id,localStream,{metadata:{slot:1,cam2:two}}),1);wireDc(peer.connect(id));if(two)showCall(peer.call(id,localStream2,{metadata:{slot:2}}),2);}catch(e){error('Outgoing call',e);status('Call failed.');}};$('hangupBtn').onclick=()=>endCall();$('enable').onclick=enable;$('refresh').onclick=refresh;$('clear').onclick=()=>{$('errors').textContent='';badge();};$('diagBtn').onclick=()=>$('diag').showModal();$('diagClose').onclick=()=>$('diag').close();$('diag').onclick=e=>{if(e.target===$('diag'))$('diag').close();};md?.addEventListener('devicechange',refresh);refresh();
+</script></body></html>
